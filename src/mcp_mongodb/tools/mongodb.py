@@ -8,7 +8,7 @@ import pymongo
 from mcp.server.fastmcp import FastMCP
 
 from ..audit import audit_log
-from ..config import get_mongodb_config
+from ..config import get_config
 from ..query_validation import (
     ReadOnlyViolationError,
     parse_json_filter,
@@ -28,7 +28,7 @@ def register_mongo_tools(mcp: FastMCP) -> None:
 
     def _get_client() -> pymongo.MongoClient:
         """Create MongoDB client with timeout and readonly settings."""
-        config = get_mongodb_config()
+        config = get_config()
         kwargs: dict[str, Any] = {
             "connectTimeoutMS": CONNECT_TIMEOUT_MS,
             "serverSelectionTimeoutMS": SERVER_SELECTION_TIMEOUT_MS,
@@ -41,7 +41,7 @@ def register_mongo_tools(mcp: FastMCP) -> None:
 
     def _get_database():
         """Get the configured database."""
-        config = get_mongodb_config()
+        config = get_config()
         client = _get_client()
         return client[config.database]
 
@@ -65,7 +65,7 @@ def register_mongo_tools(mcp: FastMCP) -> None:
 
     def _sync_mongo_find(collection: str, filter: str, projection: str, sort: str, limit: int) -> str:
         """Synchronous MongoDB find."""
-        config = get_mongodb_config()
+        config = get_config()
 
         # Parse and validate filter
         try:
@@ -118,7 +118,7 @@ def register_mongo_tools(mcp: FastMCP) -> None:
 
     def _sync_mongo_aggregate(collection: str, pipeline: str) -> str:
         """Synchronous MongoDB aggregation."""
-        config = get_mongodb_config()
+        config = get_config()
 
         try:
             pipeline_list = parse_json_pipeline(pipeline)
@@ -150,10 +150,10 @@ def register_mongo_tools(mcp: FastMCP) -> None:
             collections = db.list_collection_names()
 
             if not collections:
-                config = get_mongodb_config()
+                config = get_config()
                 return f"No collections found in database '{config.database}'"
 
-            config = get_mongodb_config()
+            config = get_config()
             return f"Collections in database '{config.database}':\n" + "\n".join(
                 f"  - {c}" for c in sorted(collections)
             )
