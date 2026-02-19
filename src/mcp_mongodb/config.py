@@ -35,7 +35,7 @@ class MongoDBConfig:
         return f"mongodb://{self.host}:{self.port}/{self.database}"
 
 
-def get_mongodb_config() -> MongoDBConfig:
+def get_config() -> MongoDBConfig:
     """Load MongoDB configuration from environment variables."""
     return MongoDBConfig(
         host=os.environ.get("MONGODB_HOST", "localhost"),
