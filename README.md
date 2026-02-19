@@ -4,12 +4,12 @@ MCP tool server providing read-only MongoDB database access for AI agents.
 
 ## Tools
 
-| Tool | Description |
-|------|-------------|
-| `mongo_find` | Execute read-only find queries with filter, projection, sort |
-| `mongo_aggregate` | Execute read-only aggregation pipelines |
-| `mongo_list_collections` | List all collections in the database |
-| `mongo_describe_collection` | Describe collection structure by sampling documents |
+| Tool                        | Description                                                  |
+| --------------------------- | ------------------------------------------------------------ |
+| `mongo_find`                | Execute read-only find queries with filter, projection, sort |
+| `mongo_aggregate`           | Execute read-only aggregation pipelines                      |
+| `mongo_list_collections`    | List all collections in the database                         |
+| `mongo_describe_collection` | Describe collection structure by sampling documents          |
 
 ## Quick Start
 
@@ -22,18 +22,18 @@ make server
 
 ## Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `MONGODB_URI` | | Full connection string (overrides host/port/user/password) |
-| `MONGODB_HOST` | `localhost` | MongoDB host |
-| `MONGODB_PORT` | `27017` | MongoDB port |
-| `MONGODB_USER` | | Database user |
-| `MONGODB_PASSWORD` | | Database password |
-| `MONGODB_DB` | `admin` | Database name |
-| `MONGODB_AUTH_DB` | `admin` | Authentication database |
-| `MONGODB_TLS` | `false` | Enable TLS |
-| `MONGODB_READONLY` | `true` | Enforce read-only query validation |
-| `MCP_PORT` | `8080` | Server port |
+| Variable           | Default     | Description                                                |
+| ------------------ | ----------- | ---------------------------------------------------------- |
+| `MONGODB_URI`      |             | Full connection string (overrides host/port/user/password) |
+| `MONGODB_HOST`     | `localhost` | MongoDB host                                               |
+| `MONGODB_PORT`     | `27017`     | MongoDB port                                               |
+| `MONGODB_USER`     |             | Database user                                              |
+| `MONGODB_PASSWORD` |             | Database password                                          |
+| `MONGODB_DB`       | `admin`     | Database name                                              |
+| `MONGODB_AUTH_DB`  | `admin`     | Authentication database                                    |
+| `MONGODB_TLS`      | `false`     | Enable TLS                                                 |
+| `MONGODB_READONLY` | `true`      | Enforce read-only query validation                         |
+| `MCP_PORT`         | `8080`      | Server port                                                |
 
 ## Read-Only Safety
 
@@ -49,12 +49,12 @@ For additional security, provision the MongoDB user with only the built-in `read
 
 ## Endpoints
 
-| Path | Method | Description |
-|------|--------|-------------|
-| `/healthz` | GET | Health check for K8s probes |
-| `/` | GET | Server info (name, version, transports) |
-| `/mcp` | POST | MCP Streamable-HTTP transport |
-| `/sse` | GET | MCP SSE transport (legacy) |
+| Path       | Method | Description                             |
+| ---------- | ------ | --------------------------------------- |
+| `/healthz` | GET    | Health check for K8s probes             |
+| `/`        | GET    | Server info (name, version, transports) |
+| `/mcp`     | POST   | MCP Streamable-HTTP transport           |
+| `/sse`     | GET    | MCP SSE transport (legacy)              |
 
 ## Docker
 
