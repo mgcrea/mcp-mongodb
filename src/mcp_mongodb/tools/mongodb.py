@@ -201,7 +201,15 @@ def register_mongo_tools(mcp: FastMCP) -> None:
 
     # --- Async tool registrations ---
 
-    @mcp.tool()
+    config = get_config()
+    if config.readonly:
+        find_desc = "Execute a read-only find query on a MongoDB collection.\n\nArgs:\n    collection: Name of the collection to query.\n    filter: JSON filter document (e.g., '{\"status\": \"active\"}'). Defaults to '{}' (all documents).\n    projection: JSON projection document to include/exclude fields (e.g., '{\"name\": 1, \"_id\": 0}').\n    sort: JSON sort specification (e.g., '{\"created_at\": -1}' for descending).\n    limit: Maximum number of documents to return (1-100). Defaults to 10.\n\nReturns:\n    Matching documents as formatted JSON."
+        aggregate_desc = "Execute a read-only aggregation pipeline on a MongoDB collection.\n\nArgs:\n    collection: Name of the collection to aggregate.\n    pipeline: JSON array of aggregation stages (e.g., '[{\"$match\": {\"status\": \"active\"}}, {\"$group\": {\"_id\": \"$category\", \"count\": {\"$sum\": 1}}}]').\n\nReturns:\n    Aggregation results as formatted JSON."
+    else:
+        find_desc = "Execute a find query on a MongoDB collection. Supports read and write operators.\n\nArgs:\n    collection: Name of the collection to query.\n    filter: JSON filter document (e.g., '{\"status\": \"active\"}'). Defaults to '{}' (all documents).\n    projection: JSON projection document to include/exclude fields (e.g., '{\"name\": 1, \"_id\": 0}').\n    sort: JSON sort specification (e.g., '{\"created_at\": -1}' for descending).\n    limit: Maximum number of documents to return (1-100). Defaults to 10.\n\nReturns:\n    Matching documents as formatted JSON."
+        aggregate_desc = "Execute an aggregation pipeline on a MongoDB collection. Supports all pipeline stages including $out and $merge.\n\nArgs:\n    collection: Name of the collection to aggregate.\n    pipeline: JSON array of aggregation stages (e.g., '[{\"$match\": {\"status\": \"active\"}}, {\"$group\": {\"_id\": \"$category\", \"count\": {\"$sum\": 1}}}]').\n\nReturns:\n    Aggregation results as formatted JSON."
+
+    @mcp.tool(description=find_desc)
     async def mongo_find(
         collection: str,
         filter: str = "{}",
@@ -209,31 +217,12 @@ def register_mongo_tools(mcp: FastMCP) -> None:
         sort: str = "",
         limit: int = 10,
     ) -> str:
-        """Execute a read-only find query on a MongoDB collection.
-
-        Args:
-            collection: Name of the collection to query.
-            filter: JSON filter document (e.g., '{"status": "active"}'). Defaults to '{}' (all documents).
-            projection: JSON projection document to include/exclude fields (e.g., '{"name": 1, "_id": 0}').
-            sort: JSON sort specification (e.g., '{"created_at": -1}' for descending).
-            limit: Maximum number of documents to return (1-100). Defaults to 10.
-
-        Returns:
-            Matching documents as formatted JSON.
-        """
+        """Execute a find query on a MongoDB collection."""
         return await asyncio.to_thread(_sync_mongo_find, collection, filter, projection, sort, limit)
 
-    @mcp.tool()
+    @mcp.tool(description=aggregate_desc)
     async def mongo_aggregate(collection: str, pipeline: str) -> str:
-        """Execute a read-only aggregation pipeline on a MongoDB collection.
-
-        Args:
-            collection: Name of the collection to aggregate.
-            pipeline: JSON array of aggregation stages (e.g., '[{"$match": {"status": "active"}}, {"$group": {"_id": "$category", "count": {"$sum": 1}}}]').
-
-        Returns:
-            Aggregation results as formatted JSON.
-        """
+        """Execute an aggregation pipeline on a MongoDB collection."""
         return await asyncio.to_thread(_sync_mongo_aggregate, collection, pipeline)
 
     @mcp.tool()
