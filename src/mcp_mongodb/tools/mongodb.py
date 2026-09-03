@@ -5,7 +5,8 @@ import json
 from typing import Any
 
 import pymongo
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
+from mcp_policy_guard import Guard
 
 from ..audit import audit_log
 from ..config import get_config
@@ -22,8 +23,13 @@ CONNECT_TIMEOUT_MS = 10_000
 SERVER_SELECTION_TIMEOUT_MS = 10_000
 MAX_QUERY_TIME_MS = 30_000
 
+# Constructed once at module scope and shared: `Guard` is thread-safe, holds the snapshot
+# cache every tool call reads, and owns an `httpx.Client` whose connection pool is worth
+# reusing. `server.py` imports it for `guard.config` when it builds the route table.
+guard = Guard()
 
-def register_mongo_tools(mcp: FastMCP) -> None:
+
+def register_mongo_tools(mcp: MCPServer) -> None:
     """Register MongoDB tools with the MCP server."""
 
     def _get_client() -> pymongo.MongoClient:
